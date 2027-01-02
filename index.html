@@ -152,14 +152,15 @@ body{font-size:16px}.pitch{padding-top:20px}.pitch .sub{font-size:17px;margin-bl
       <div>
         <p>Shown one right and one wrong answer, an RHO-style judge scored 45% at picking the right one, slightly worse than a coin toss. My probe scored 87%.</p>
         <p>That carried through the whole loop. With my probe judging, accuracy rose from 41.4 to 53.1. With RHO it fell to 39.7 after one round, the paper’s own setting, and to 30.5 after fourteen.</p>
-        <p class="soft">RHO needs no labels, while my probe needed about 13,000 labelled answers, once. My label-free version is the like-for-like comparison: it beat RHO, but its gain over the starting prompt was too small to be sure of.</p>
+        <p class="soft">RHO needs no labels, while my probe needed about 13,000 labelled answers, once. My label-free version is the like-for-like comparison. In its latest round it rose from 40.8 to 47.1, over three seeds, and finished 8.2 points above RHO. I also checked where the gain comes from: mostly answer format. So I’m now testing it on HoVer, where wording can’t change the score.</p>
+        <p class="soft">That round was scored separately, so its start (40.8) and RHO (38.9) differ slightly from the other figures here.</p>
         <p class="soft">I re-ran RHO with Qwen3-8B on one benchmark, HotpotQA. The RHO paper used GPT-5.5, a much stronger judge, on different tasks, and RHO makes fewer test runs than my loop.</p>
         <p class="soft">The code is private for now. I’m happy to walk through it.</p>
       </div>
       <figure>
         <figcaption>My judges against RHO: accuracy before and after (%)</figcaption>
-        <svg id="slope" role="img" aria-label="Every method starts at 41.4. After evolving: my probe 53.1, my label-free version 43.3, RHO with one round 39.7, and RHO with fourteen rounds 30.5."></svg>
-        <div class="versus"><div><b>+13.4</b><span>points: my probe against RHO, 1 round</span></div><div><b>+3.6</b><span>points: my label-free version against RHO, 1 round</span></div></div>
+        <svg id="slope" role="img" aria-label="My probe rose from 41.4 to 53.1. My label-free version, scored in a later round, rose from 40.8 to 47.1. From 41.4, RHO fell to 39.7 after one round and 30.5 after fourteen."></svg>
+        <div class="versus"><div><b>+13.4</b><span>points: my probe against RHO, 1 round</span></div><div><b>+8.2</b><span>points: my label-free version against RHO, 1 round</span></div></div>
       </figure>
     </div>
   </div>
@@ -210,7 +211,7 @@ body{font-size:16px}.pitch{padding-top:20px}.pitch .sub{font-size:17px;margin-bl
 
 <footer id="contact">
   <div class="wrap">
-    <h2>I’m looking for ML engineering roles in the UK</h2>
+    <h2>I’m looking for AI research and ML engineering roles from September 2027</h2>
     <a class="mail" href="mailto:ananyagia@gmail.com">ananyagia@gmail.com</a>
     <div class="links"><a class="btn" href="Ananya_CV_2026.pdf">Download CV</a><a href="https://www.linkedin.com/in/ananya-singh-65243a213/">LinkedIn</a><a href="https://github.com/CassandraClare">GitHub</a></div>
   </div>
@@ -343,13 +344,13 @@ const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion
   }else cv.hidden=true;
 }
 
-// harness: test exact match, harness_evo/results/b/table.md
-const ENDS=[[53.1,'My probe','#ffd68a',4],[43.3,'My label-free version','#7cc0c4',2.5],[39.7,'RHO, 1 round','#f0957a',2.5],[30.5,'RHO, 14 rounds','#f0957a',2.5]];
+// harness: test exact match, harness_evo/results/b/table.md; label-free is arm LD in harness_evo/RESULTS.md (2 Jan 2027), with its own start
+const ENDS=[[53.1,'My probe','#ffd68a',4],[47.1,'My label-free version','#7cc0c4',2.5,40.8],[39.7,'RHO, 1 round','#f0957a',2.5],[30.5,'RHO, 14 rounds','#f0957a',2.5]];
 const slope=$('slope'),drawSlope=()=>{
   const W=slope.clientWidth,H=slope.clientHeight,small=W<430,x0=62,x1=W-(small?150:222),y=v=>H-26-(v-28)/(56-28)*(H-56);
   slope.setAttribute('viewBox',`0 0 ${W} ${H}`);
   slope.innerHTML=[30,40,50].map(v=>`<line x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke="#223b45"/>`).join('')+
-  ENDS.map(([v,n,c,w])=>{const ty=y(v)+(v===43.3?-7:v===39.7?9:0);return `<path d="M${x0} ${y(41.4)}L${x1} ${y(v)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/><circle cx="${x1}" cy="${y(v)}" r="${w+2.5}" fill="${c}"/>`+(small?`<text class="n" style="fill:${c};font-size:20px" x="${x1+14}" y="${ty+1}">${v}</text><text x="${x1+14}" y="${ty+17}" style="font-size:13px">${n.replace(' version','')}</text>`:`<text class="n" style="fill:${c}" x="${x1+16}" y="${ty+2}">${v}</text><text x="${x1+16}" y="${ty+20}">${n}</text>`)}).join('')+
+  ENDS.map(([v,n,c,w,s=41.4])=>{const ty=y(v);return `<path d="M${x0} ${y(s)}L${x1} ${y(v)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/><circle cx="${x1}" cy="${y(v)}" r="${w+2.5}" fill="${c}"/>`+(small?`<text class="n" style="fill:${c};font-size:20px" x="${x1+14}" y="${ty+1}">${v}</text><text x="${x1+14}" y="${ty+17}" style="font-size:13px">${n.replace(' version','')}</text>`:`<text class="n" style="fill:${c}" x="${x1+16}" y="${ty+2}">${v}</text><text x="${x1+16}" y="${ty+20}">${n}</text>`)}).join('')+
   `<circle cx="${x0}" cy="${y(41.4)}" r="7" fill="#edf3f2"/><text class="n" style="fill:#edf3f2" x="0" y="${y(41.4)+8}">41.4</text><text x="${x0-6}" y="${H-2}">Start</text><text x="${x1}" y="${H-2}" text-anchor="middle">Evolved</text>`;
 };
 const so=new ResizeObserver(drawSlope);so.observe(slope);drawSlope();
